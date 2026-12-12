@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<meta name="description" content="Family Secret Santa: tap your name, see who you're buying for, and add your wish list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8102e;--red2:#b00d27;--green:#1f6b46;--bow:#2a8a5c;--bowline:#164d33;--ink:#2a1215;--mute:#5c3b3f;--pink:#fbe4e7;--line:#f0c9ce;--cream:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--red)}
+body{margin:0;min-height:100vh;font:500 16px/1.45 Fredoka,system-ui,sans-serif;color:var(--ink);background:repeating-linear-gradient(135deg,var(--red) 0 26px,var(--red2) 26px 52px);overflow-x:clip}
+.wrap{position:relative;max-width:440px;margin:0 auto;padding:0 18px 40px;display:flex;flex-direction:column;gap:16px}
+.ribbon{position:fixed;left:50%;top:0;bottom:0;width:34px;margin-left:-17px;background:var(--green);z-index:0}
+.wrap>*{position:relative;z-index:1}
+.bow{display:flex;justify-content:center;padding-top:18px}
+.card{background:#fff;border-radius:20px;padding:20px}
+.title{text-align:center;padding:22px 20px}
+h1{margin:0;font-weight:700;font-size:clamp(36px,10vw,44px);line-height:1.05;color:var(--red)}
+.title p{margin:4px 0 0;font-size:17px}
+h2{margin:0 0 12px;font-size:22px;font-weight:600}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--pink);font:600 16px Fredoka,sans-serif;color:var(--ink);cursor:pointer}
+.names button[aria-pressed=true]{background:var(--green);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.tagwrap{display:flex;justify-content:center}
+.tag{position:relative;background:var(--cream);border-radius:10px;padding:20px 26px 20px 46px;box-shadow:0 6px 0 #8f0a20;transform:rotate(-3deg);max-width:100%}
+.tag::before{content:"";position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:3px solid var(--red);background:#fff}
+.tag small{display:block;font-size:15px;color:var(--mute)}
+.tag strong{display:block;font-size:clamp(28px,8vw,34px);font-weight:700;color:var(--green);line-height:1.1}
+.their{margin-top:4px}
+.their h3{margin:0 0 6px;font-size:17px;font-weight:600}
+.their ol{margin:0;padding-left:22px}
+.their p{margin:0;color:var(--mute)}
+.note{background:#fdf3d6;border-radius:12px;padding:12px 14px;color:var(--ink)}
+.hint{margin:-4px 0 10px;font-size:15px;color:var(--mute)}
+label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input{width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font:500 16px Fredoka,sans-serif;color:var(--ink);background:#fff}
+.send{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:999px;background:var(--green);color:#fff;font:600 18px Fredoka,sans-serif;cursor:pointer}
+.send:disabled{opacity:.6;cursor:default}
+#status{min-height:22px;margin:10px 0 0;text-align:center;color:var(--mute)}
+.foot{margin:0;color:#fff;text-align:center;font-size:15px;background:var(--red);padding:6px 0;border-radius:999px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ribbon" aria-hidden="true"></div>
+<main class="wrap">
+<div class="bow" aria-hidden="true">
+<svg width="170" height="110" viewBox="0 0 170 110"><path d="M85 52 C 50 0, 4 10, 20 44 C 30 64, 66 60, 85 52z" fill="#2a8a5c" stroke="#164d33" stroke-width="3"/><path d="M85 52 C 120 0, 166 10, 150 44 C 140 64, 104 60, 85 52z" fill="#2a8a5c" stroke="#164d33" stroke-width="3"/><path d="M80 56 L58 106 L72 98 L80 108z" fill="#2a8a5c" stroke="#164d33" stroke-width="3"/><path d="M90 56 L112 106 L98 98 L90 108z" fill="#2a8a5c" stroke="#164d33" stroke-width="3"/><circle cx="85" cy="53" r="13" fill="#2a8a5c" stroke="#164d33" stroke-width="3"/></svg>
+</div>
+
+<section class="card title">
+<h1>Secret Santa</h1>
+<p>Christmas 2026 · $100 each</p>
+</section>
+
+<section class="card">
+<h2>1. Tap your name</h2>
+<div class="names" id="names"></div>
+</section>
+
+<div class="tagwrap" id="tagwrap" hidden>
+<div class="tag" aria-live="polite">
+<small id="tagTo">Finding your match…</small>
+<small id="tagFrom">From: you, Secret Santa</small>
+<strong id="tagName">&nbsp;</strong>
+</div>
+</div>
+
+<section class="card their" id="their" hidden></section>
+
+<section class="card" id="mine" hidden>
+<h2>2. Your wish list</h2>
+<p class="hint">Three general ideas, no brands. e.g. "moisturiser"</p>
+<form id="form" novalidate>
+<label for="i1">Idea 1</label><input id="i1" maxlength="80" autocomplete="off" placeholder="Idea 1">
+<label for="i2">Idea 2</label><input id="i2" maxlength="80" autocomplete="off" placeholder="Idea 2">
+<label for="i3">Idea 3</label><input id="i3" maxlength="80" autocomplete="off" placeholder="Idea 3">
+<button class="send" id="send" type="submit">Send to my Santa</button>
+<p id="status" role="status"></p>
+</form>
+</section>
+
+<p class="foot" id="foot">Your recipient's list lands in your inbox when they add it.</p>
+</main>
+
+<script>
+{
+// Paste the Google Apps Script web app URL here after deploying it.
+const SCRIPT_URL = 'PASTE_WEB_APP_URL_HERE';
+
+const PEOPLE = ['Pat','Pauline','Troy','Shaadi','Tara','AJ'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ready = SCRIPT_URL.startsWith('https://');
+let me = null, reqId = 0;
+
+$('names').innerHTML = PEOPLE.map(p => `<button type="button" data-p="${p}" aria-pressed="false">${p}</button>`).join('');
+$('names').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.p); });
+
+async function pick(p) {
+  me = p;
+  try { localStorage.setItem('ss26-name', p); } catch (e) {}
+  for (const b of $('names').children) b.setAttribute('aria-pressed', b.dataset.p === p);
+  $('tagwrap').hidden = false; $('mine').hidden = false;
+  $('tagTo').textContent = 'Finding your match…'; $('tagName').innerHTML = '&nbsp;';
+  $('their').hidden = true; $('status').textContent = '';
+  ['i1','i2','i3'].forEach(id => $(id).value = '');
+  if (!ready) { $('tagTo').textContent = 'Not connected yet'; $('status').textContent = 'The page is still being set up. Check back soon.'; return; }
+  const id = ++reqId;
+  try {
+    const r = await fetch(SCRIPT_URL + '?name=' + encodeURIComponent(p));
+    const d = await r.json();
+    if (id !== reqId) return;
+    if (!d.ok) throw new Error(d.error || 'error');
+    $('tagTo').textContent = 'To: ' + d.buysFor;
+    $('tagName').textContent = "You've got " + d.buysFor + '!';
+    const mine = d.myIdeas || [];
+    ['i1','i2','i3'].forEach((k, i) => $(k).value = mine[i] || '');
+    renderTheirs(d);
+  } catch (err) {
+    if (id !== reqId) return;
+    $('tagTo').textContent = "Couldn't load your match";
+    $('status').textContent = 'Check your connection and tap your name again.';
+  }
+}
+
+function renderTheirs(d) {
+  const box = $('their');
+  if (d.note) {
+    box.innerHTML = `<div class="note">${esc(d.note)}</div>`;
+  } else {
+    const list = (d.recipientIdeas || []).filter(x => x && x.trim());
+    box.innerHTML = list.length
+      ? `<h3>${esc(d.buysFor)}'s wish list</h3><ol>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+      : `<p>${esc(d.buysFor)} hasn't added ideas yet. You'll get an email as soon as they do.</p>`;
+  }
+  box.hidden = false;
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!me || !ready) return;
+  const ideas = ['i1','i2','i3'].map(id => $(id).value.trim());
+  if (ideas.some(x => !x)) { $('status').textContent = 'Please fill in all three ideas.'; return; }
+  $('send').disabled = true; $('status').textContent = 'Wrapping it up…';
+  try {
+    const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: me, ideas }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'error');
+    $('status').textContent = 'Saved! Your Santa has been emailed your list.';
+  } catch (err) {
+    $('status').textContent = "Couldn't save. Please try again in a moment.";
+  }
+  $('send').disabled = false;
+});
+
+try { const saved = localStorage.getItem('ss26-name'); if (PEOPLE.includes(saved)) pick(saved); } catch (e) {}
+}
+</script>
+</body>
+</html>
